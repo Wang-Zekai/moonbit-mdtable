@@ -23,27 +23,22 @@ pub enum RenderStyle {
 /// `<br>` (GFM tables cannot contain literal line breaks).
 pub fn escape_cell(cell : String) -> String {
   let chars = cell.to_array()
+  let in_code = code_span_mask(chars)
   let buf = StringBuilder()
-  let mut code_run = 0
   let mut i = 0
   while i < chars.length() {
     let c = chars[i]
     if c == '\n' {
       buf.write_string("<br>")
       i += 1
-    } else if c == '`' {
-      let mut run = 0
-      while i < chars.length() && chars[i] == '`' {
-        buf.write_char('`')
-        run += 1
-        i += 1
-      }
-      if code_run == 0 {
-        code_run = run
-      } else if run == code_run {
-        code_run = 0
-      }
-    } else if c == '|' && code_run == 0 {
+    } else if c == '\\' &&
+      i + 1 < chars.length() &&
+      chars[i + 1] == '`' &&
+      !in_code[i] {
+      // Escaped backtick: keep the escape, it opens no span.
+      buf.write_string("\\`")
+      i += 2
+    } else if c == '|' && !in_code[i] {
       buf.write_string("\\|")
       i += 1
     } else {

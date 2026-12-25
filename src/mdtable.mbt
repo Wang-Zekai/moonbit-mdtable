@@ -67,40 +67,77 @@ fn chars_to_string(chars : Array[Char]) -> String {
 }
 
 ///|
+/// Mask of characters that sit inside a *matched* inline code
+/// span (delimiters excluded). An unmatched backtick run opens
+/// nothing, so pipes after it still split cells; an escaped
+/// backtick (\`) never opens a span. Inside a span a backslash
+/// is literal, so the closing run is searched raw.
+fn code_span_mask(chars : Array[Char]) -> Array[Bool] {
+  let mask : Array[Bool] = []
+  for _ in chars {
+    mask.push(false)
+  }
+  let mut i = 0
+  while i < chars.length() {
+    if chars[i] == '\\' && i + 1 < chars.length() && chars[i + 1] == '`' {
+      i += 2
+    } else if chars[i] == '`' {
+      let mut run = 0
+      while i + run < chars.length() && chars[i + run] == '`' {
+        run += 1
+      }
+      // Search for a closing run of exactly the same length.
+      let mut j = i + run
+      let mut close = -1
+      while j < chars.length() && close < 0 {
+        if chars[j] == '`' {
+          let mut r = 0
+          while j + r < chars.length() && chars[j + r] == '`' {
+            r += 1
+          }
+          if r == run {
+            close = j
+          } else {
+            j += r
+          }
+        } else {
+          j += 1
+        }
+      }
+      if close >= 0 {
+        for k in (i + run)..<close {
+          mask[k] = true
+        }
+        i = close + run
+      } else {
+        i += run
+      }
+    } else {
+      i += 1
+    }
+  }
+  mask
+}
+
+///|
 /// Split one table row line into trimmed cells. Handles optional
-/// leading/trailing pipes, escaped `\|`, and pipes inside inline
-/// code spans (backticks).
+/// leading/trailing pipes, escaped `\|` and `\``, and pipes
+/// inside matched inline code spans (backticks).
 fn split_row(line : String) -> Array[String] {
   let chars = line.to_array()
+  let in_code = code_span_mask(chars)
   let cells : Array[String] = []
   let mut cur : Array[Char] = []
-  // Length of the backtick run that opened the current code span,
-  // 0 when not inside a code span. A span opened by `` `` `` is
-  // only closed by a run of the same length, so a single backtick
-  // (and any pipe) inside it stays literal, per CommonMark.
-  let mut code_run = 0
   let mut i = 0
   while i < chars.length() {
     let c = chars[i]
     if c == '\\' &&
       i + 1 < chars.length() &&
-      chars[i + 1] == '|' &&
-      code_run == 0 {
-      cur.push('|')
+      (chars[i + 1] == '|' || chars[i + 1] == '`') &&
+      !in_code[i] {
+      cur.push(chars[i + 1])
       i += 2
-    } else if c == '`' {
-      let mut run = 0
-      while i < chars.length() && chars[i] == '`' {
-        cur.push('`')
-        run += 1
-        i += 1
-      }
-      if code_run == 0 {
-        code_run = run
-      } else if run == code_run {
-        code_run = 0
-      }
-    } else if c == '|' && code_run == 0 {
+    } else if c == '|' && !in_code[i] {
       cells.push(chars_to_string(trim_chars(cur)))
       cur = []
       i += 1
@@ -399,18 +436,30 @@ pub fn Table::sort_by(
       match (parse_number(a[col]), parse_number(b[col])) {
         (Some(x), Some(y)) => {
           let ord = if x < y { -1 } else if x > y { 1 } else { 0 }
-          if descending { -ord } else { ord }
+          if descending {
+            -ord
+          } else {
+            ord
+          }
         }
         (Some(_), None) => -1
         (None, Some(_)) => 1
         (None, None) => {
           let ord = a[col].lexical_compare(b[col])
-          if descending { -ord } else { ord }
+          if descending {
+            -ord
+          } else {
+            ord
+          }
         }
       }
     } else {
       let ord = a[col].lexical_compare(b[col])
-      if descending { -ord } else { ord }
+      if descending {
+        -ord
+      } else {
+        ord
+      }
     }
   })
   { header: self.header, aligns: self.aligns, rows, }

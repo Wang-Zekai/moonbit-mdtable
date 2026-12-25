@@ -253,18 +253,30 @@ fn compare_cells(
     match (parse_number(a), parse_number(b)) {
       (Some(x), Some(y)) => {
         let ord = if x < y { -1 } else if x > y { 1 } else { 0 }
-        if descending { -ord } else { ord }
+        if descending {
+          -ord
+        } else {
+          ord
+        }
       }
       (Some(_), None) => -1
       (None, Some(_)) => 1
       (None, None) => {
         let ord = a.lexical_compare(b)
-        if descending { -ord } else { ord }
+        if descending {
+          -ord
+        } else {
+          ord
+        }
       }
     }
   } else {
     let ord = a.lexical_compare(b)
-    if descending { -ord } else { ord }
+    if descending {
+      -ord
+    } else {
+      ord
+    }
   }
 }
 
