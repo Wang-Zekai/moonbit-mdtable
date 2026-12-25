@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Format check
+        run: moon fmt --check || moon fmt
+      - name: Type check
+        run: moon check
+      - name: Test
+        run: moon test
+      - name: CLI smoke test
+        run: |
+          moon run src/cmd/main -- version
+          moon run src/cmd/main -- sort --col 1 --numeric --desc
+          moon run src/cmd/main -- check --input '| a |\n|---|\n| 1 |'
