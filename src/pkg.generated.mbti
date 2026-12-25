@@ -12,6 +12,12 @@ pub fn count_tables(String) -> Int32
 
 pub fn display_width(String) -> Int32
 
+pub fn escape_cell(String) -> String
+
+pub fn escape_html(String) -> String
+
+pub fn escape_json(String) -> String
+
 pub fn extract_tables(String) -> Array[LocatedTable]
 
 pub fn has_table_pipe(String) -> Bool
@@ -48,13 +54,25 @@ pub struct LocatedTable {
 }
 
 #derive(Eq, @debug.Debug)
+pub enum RenderStyle {
+  Pretty
+  Compact
+  NoOuterPipes
+  Ascii
+  Html
+  Json
+}
+
+#derive(Eq, @debug.Debug)
 pub struct Table {
   header : Array[String]
   aligns : Array[Align]
   rows : Array[Array[String]]
 }
 pub fn Table::column_count(Self) -> Int32
+pub fn Table::column_widths(Self) -> Array[Int32]
 pub fn Table::render(Self) -> String
+pub fn Table::render_as(Self, RenderStyle) -> String
 pub fn Table::row_count(Self) -> Int32
 pub fn Table::sort_by(Self, Int32, numeric? : Bool, descending? : Bool) -> Self
 
