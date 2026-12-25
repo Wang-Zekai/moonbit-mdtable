@@ -1,10 +1,16 @@
 ///|
 fn main {
-  let input =
-    #| | 模型 | EM | 备注 |
-    #| |---|---:|---|
-    #| |Qwen3-4B|44.92|基线|
-    #| |递归 OV|46.33|多跳检索|
-  let table = @mdtable.parse(input)
-  println(table.sort_by(1, numeric=true, descending=true).render())
+  let args = @env.args()
+  // Drop the program name; keep everything after it.
+  let rest : Array[String] = []
+  for i, arg in args {
+    if i > 0 {
+      rest.push(arg)
+    }
+  }
+  let result = @mdtable.run_cli(rest)
+  println(result.output)
+  if result.exit_code != 0 {
+    @env.exit(result.exit_code)
+  }
 }

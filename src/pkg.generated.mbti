@@ -6,11 +6,17 @@ import {
 }
 
 // Values
+pub const CLI_VERSION : String = "0.2.0"
+
 pub fn char_display_width(Char) -> Int32
 
 pub fn char_width(Char) -> Int32
 
+pub fn cli_help() -> String
+
 pub fn count_tables(String) -> Int32
+
+pub fn decode_escapes(String) -> String
 
 pub fn diagnose(String) -> Array[Diagnostic]
 
@@ -52,6 +58,8 @@ pub fn parse_tsv(String) -> Table raise ParseError
 
 pub fn replace_table(String, Int32, Table) -> String
 
+pub fn run_cli(Array[String]) -> CliResult
+
 pub fn sniff_separator(String) -> Char
 
 pub fn split_lines(String) -> Array[String]
@@ -78,6 +86,14 @@ pub enum Align {
   Left
   Center
   Right
+}
+
+type CliOptions
+
+#derive(Eq, @debug.Debug)
+pub struct CliResult {
+  output : String
+  exit_code : Int32
 }
 
 #derive(Eq, @debug.Debug)
