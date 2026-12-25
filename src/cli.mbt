@@ -89,6 +89,7 @@ pub fn decode_escapes(s : String) -> String {
 struct CliOptions {
   command : String
   input : String
+  input_given : Bool
   col : Int32
   numeric : Bool
   descending : Bool
@@ -100,6 +101,7 @@ struct CliOptions {
 fn parse_cli_args(args : Array[String]) -> CliOptions {
   let mut command = "format"
   let mut input = ""
+  let mut input_given = false
   let mut col = 0
   let mut numeric = false
   let mut descending = false
@@ -109,7 +111,16 @@ fn parse_cli_args(args : Array[String]) -> CliOptions {
   let mut seen_command = false
   while i < args.length() {
     let arg = args[i]
-    if arg == "--input" {
+    if arg == "--help" || arg == "-h" {
+      command = "help"
+      seen_command = true
+      i += 1
+    } else if arg == "--version" {
+      command = "version"
+      seen_command = true
+      i += 1
+    } else if arg == "--input" {
+      input_given = true
       if i + 1 < args.length() {
         input = decode_escapes(args[i + 1])
         i += 2
@@ -149,10 +160,10 @@ fn parse_cli_args(args : Array[String]) -> CliOptions {
       i += 1
     }
   }
-  if input == "" {
+  if !input_given {
     input = demo_input()
   }
-  { command, input, col, numeric, descending, total, error, }
+  { command, input, input_given, col, numeric, descending, total, error, }
 }
 
 ///|
@@ -203,6 +214,12 @@ pub fn run_cli(args : Array[String]) -> CliResult {
   let opts = parse_cli_args(args)
   if opts.error != "" {
     return fail("error: \{opts.error}\n\n\{cli_help()}", 2)
+  }
+  if opts.input_given &&
+    opts.input.trim() == "" &&
+    opts.command != "help" &&
+    opts.command != "version" {
+    return fail("error: --input is empty", 2)
   }
   match opts.command {
     "help" | "--help" | "-h" => ok(cli_help())

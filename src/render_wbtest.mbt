@@ -25,3 +25,18 @@ test "render ascii html json" {
   assert_eq(escape_cell("x|y"), "x\\|y")
   assert_eq(escape_cell("`x|y`"), "`x|y`")
 }
+
+///|
+test "render aligns emoji and zero-width by text_width" {
+  // 😀 is double-width, combining acute is zero-width; the old
+  // display_width counted both as 1 and misaligned the column.
+  let t = parse("| a | b |\n|---|---|\n| 😀 | x |\n| e\u{301} | yy |")
+  let out = t.render()
+  let lines = split_lines(out)
+  assert_eq(text_width(lines[0]), text_width(lines[2]))
+  assert_eq(text_width(lines[0]), text_width(lines[3]))
+  assert_eq(parse(out).render(), out)
+  let ascii = t.render_as(Ascii)
+  let alines = split_lines(ascii)
+  assert_eq(text_width(alines[0]), text_width(alines[2]))
+}

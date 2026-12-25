@@ -295,7 +295,7 @@ fn spaces(n : Int32) -> String {
 
 ///|
 fn pad_cell(s : String, width : Int32, align : Align) -> String {
-  let gap = width - display_width(s)
+  let gap = width - text_width(s)
   if gap <= 0 {
     return s
   }

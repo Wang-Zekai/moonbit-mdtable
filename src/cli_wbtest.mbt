@@ -42,3 +42,19 @@ test "cli sort --total appends total after sorting" {
   assert_eq(lines[3].contains("a"), true)
   assert_eq(lines[4].contains("12"), true)
 }
+
+///|
+test "cli --help --version and empty input" {
+  assert_eq(run_cli(["--help"]).exit_code, 0)
+  assert_eq(run_cli(["--help"]).output.contains("Usage"), true)
+  assert_eq(run_cli(["-h"]).exit_code, 0)
+  assert_eq(run_cli(["format", "--help"]).exit_code, 0)
+  assert_eq(run_cli(["--version"]).exit_code, 0)
+  assert_eq(run_cli(["--version"]).output.contains(CLI_VERSION), true)
+  // Explicit empty/blank input is an error, not the demo table.
+  assert_eq(run_cli(["format", "--input", ""]).exit_code, 2)
+  assert_eq(run_cli(["format", "--input", "  \\n "]).exit_code, 2)
+  assert_eq(run_cli(["--input", ""]).output.contains("empty"), true)
+  // No --input at all still runs the demo.
+  assert_eq(run_cli([]).exit_code, 0)
+}

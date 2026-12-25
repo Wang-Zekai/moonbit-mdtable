@@ -55,12 +55,12 @@ pub fn escape_cell(cell : String) -> String {
 pub fn Table::column_widths(self : Table) -> Array[Int32] {
   let widths : Array[Int32] = []
   for i in 0..<self.header.length() {
-    let mut w = display_width(escape_cell(self.header[i]))
+    let mut w = text_width(escape_cell(self.header[i]))
     if w < 3 {
       w = 3
     }
     for row in self.rows {
-      let cw = display_width(escape_cell(row[i]))
+      let cw = text_width(escape_cell(row[i]))
       if cw > w {
         w = cw
       }
