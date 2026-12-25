@@ -1,0 +1,42 @@
+// Generated file, DON'T EDIT IT
+package "Wang-Zekai/moonbit-mdtable"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn char_width(Char) -> Int32
+
+pub fn display_width(String) -> Int32
+
+pub fn parse(String) -> Table raise ParseError
+
+// Errors
+pub(all) suberror ParseError {
+  ParseError(String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub enum Align {
+  Default
+  Left
+  Center
+  Right
+}
+
+#derive(Eq, @debug.Debug)
+pub struct Table {
+  header : Array[String]
+  aligns : Array[Align]
+  rows : Array[Array[String]]
+}
+pub fn Table::column_count(Self) -> Int32
+pub fn Table::render(Self) -> String
+pub fn Table::row_count(Self) -> Int32
+pub fn Table::sort_by(Self, Int32, numeric? : Bool, descending? : Bool) -> Self
+
+// Type aliases
+
+// Traits
