@@ -24,6 +24,8 @@ pub fn has_table_pipe(String) -> Bool
 
 pub fn is_delimiter_row(String) -> Bool
 
+pub fn make_table(Array[String], Array[Array[String]], aligns? : Array[Align]) -> Table
+
 pub fn parse(String) -> Table raise ParseError
 
 pub fn replace_table(String, Int32, Table) -> String
@@ -70,29 +72,46 @@ pub struct Table {
   rows : Array[Array[String]]
 }
 pub fn Table::append_column(Self, String, Array[String], align? : Align) -> Self
+pub fn Table::append_row(Self, Array[String]) -> Self
 pub fn Table::cell(Self, Int32, Int32) -> String
 pub fn Table::column(Self, Int32) -> Array[String]
 pub fn Table::column_count(Self) -> Int32
 pub fn Table::column_index(Self, String) -> Int32
 pub fn Table::column_named(Self, String) -> Array[String]
 pub fn Table::column_widths(Self) -> Array[Int32]
+pub fn Table::concat(Self, Self) -> Self?
+pub fn Table::dedupe(Self) -> Self
+pub fn Table::delete_row(Self, Int32) -> Self
 pub fn Table::drop_column(Self, Int32) -> Self
+pub fn Table::drop_empty_rows(Self) -> Self
 pub fn Table::drop_named(Self, String) -> Self
+pub fn Table::fill_down(Self, Int32) -> Self
+pub fn Table::fill_empty(Self, String) -> Self
+pub fn Table::filter_rows(Self, (Array[String]) -> Bool) -> Self
 pub fn Table::has_column(Self, String) -> Bool
+pub fn Table::head(Self, Int32) -> Self
 pub fn Table::insert_column(Self, Int32, String, Array[String], align? : Align) -> Self
+pub fn Table::insert_row(Self, Int32, Array[String]) -> Self
 pub fn Table::map_column(Self, Int32, (String) -> String) -> Self
 pub fn Table::move_column(Self, Int32, Int32) -> Self
 pub fn Table::rename_column(Self, Int32, String) -> Self
 pub fn Table::rename_named(Self, String, String) -> Self
 pub fn Table::render(Self) -> String
 pub fn Table::render_as(Self, RenderStyle) -> String
+pub fn Table::reverse_rows(Self) -> Self
 pub fn Table::row_count(Self) -> Int32
 pub fn Table::select_columns(Self, Array[Int32]) -> Self
 pub fn Table::select_named(Self, Array[String]) -> Self
 pub fn Table::set_align(Self, Int32, Align) -> Self
 pub fn Table::set_cell(Self, Int32, Int32, String) -> Self
 pub fn Table::sort_by(Self, Int32, numeric? : Bool, descending? : Bool) -> Self
+pub fn Table::sort_by_keys(Self, Array[(Int32, Bool, Bool)]) -> Self
+pub fn Table::tail(Self, Int32) -> Self
 pub fn Table::transpose(Self, corner? : String) -> Self
+pub fn Table::trim_cells(Self) -> Self
+pub fn Table::where_at_least(Self, Int32, Double) -> Self
+pub fn Table::where_contains(Self, Int32, String) -> Self
+pub fn Table::where_eq(Self, Int32, String) -> Self
 
 // Type aliases
 
