@@ -10,6 +10,8 @@ pub fn char_width(Char) -> Int32
 
 pub fn count_tables(String) -> Int32
 
+pub fn diagnose(String) -> Array[Diagnostic]
+
 pub fn display_width(String) -> Int32
 
 pub fn escape_cell(String) -> String
@@ -19,6 +21,10 @@ pub fn escape_html(String) -> String
 pub fn escape_json(String) -> String
 
 pub fn extract_tables(String) -> Array[LocatedTable]
+
+pub fn format_diagnostics(Array[Diagnostic]) -> String
+
+pub fn has_errors(Array[Diagnostic]) -> Bool
 
 pub fn has_table_pipe(String) -> Bool
 
@@ -59,6 +65,15 @@ pub enum Align {
 }
 
 #derive(Eq, @debug.Debug)
+pub struct Diagnostic {
+  severity : Severity
+  line : Int32
+  column : Int32
+  message : String
+}
+pub fn Diagnostic::to_string(Self) -> String
+
+#derive(Eq, @debug.Debug)
 pub struct LocatedTable {
   table : Table
   start_line : Int32
@@ -73,6 +88,13 @@ pub enum RenderStyle {
   Ascii
   Html
   Json
+}
+
+#derive(Eq, @debug.Debug)
+pub enum Severity {
+  Error
+  Warning
+  Info
 }
 
 #derive(Eq, @debug.Debug)
@@ -123,6 +145,7 @@ pub fn Table::sort_by_keys(Self, Array[(Int32, Bool, Bool)]) -> Self
 pub fn Table::tail(Self, Int32) -> Self
 pub fn Table::transpose(Self, corner? : String) -> Self
 pub fn Table::trim_cells(Self) -> Self
+pub fn Table::validate(Self) -> Array[Diagnostic]
 pub fn Table::where_at_least(Self, Int32, Double) -> Self
 pub fn Table::where_contains(Self, Int32, String) -> Self
 pub fn Table::where_eq(Self, Int32, String) -> Self
