@@ -304,34 +304,7 @@ fn render_row(
 /// width (CJK counts as 2). Idempotent:
 /// `parse(t.render()).render() == t.render()`.
 pub fn Table::render(self : Table) -> String {
-  let n = self.header.length()
-  let widths : Array[Int32] = []
-  for i in 0..<n {
-    let mut w = display_width(self.header[i])
-    if w < 3 {
-      w = 3
-    }
-    for row in self.rows {
-      let cw = display_width(row[i])
-      if cw > w {
-        w = cw
-      }
-    }
-    widths.push(w)
-  }
-  let buf = StringBuilder()
-  buf.write_string(render_row(self.header, widths, self.aligns))
-  buf.write_string("\n|")
-  for i in 0..<n {
-    buf.write_string(" ")
-    buf.write_string(delimiter_cell(widths[i], self.aligns[i]))
-    buf.write_string(" |")
-  }
-  for row in self.rows {
-    buf.write_string("\n")
-    buf.write_string(render_row(row, widths, self.aligns))
-  }
-  buf.to_string()
+  render_aligned(self, true)
 }
 
 ///|
