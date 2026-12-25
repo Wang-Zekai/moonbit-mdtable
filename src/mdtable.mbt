@@ -392,20 +392,25 @@ pub fn Table::sort_by(
     rows.push(row)
   }
   rows.sort_by(fn(a, b) {
-    let ord = if numeric {
+    // Non-numeric cells always sort last in numeric mode,
+    // even when descending: only the comparison between two
+    // numbers (or two non-numbers) is reversed.
+    if numeric {
       match (parse_number(a[col]), parse_number(b[col])) {
-        (Some(x), Some(y)) => if x < y { -1 } else if x > y { 1 } else { 0 }
+        (Some(x), Some(y)) => {
+          let ord = if x < y { -1 } else if x > y { 1 } else { 0 }
+          if descending { -ord } else { ord }
+        }
         (Some(_), None) => -1
         (None, Some(_)) => 1
-        (None, None) => a[col].lexical_compare(b[col])
+        (None, None) => {
+          let ord = a[col].lexical_compare(b[col])
+          if descending { -ord } else { ord }
+        }
       }
     } else {
-      a[col].lexical_compare(b[col])
-    }
-    if descending {
-      -ord
-    } else {
-      ord
+      let ord = a[col].lexical_compare(b[col])
+      if descending { -ord } else { ord }
     }
   })
   { header: self.header, aligns: self.aligns, rows, }

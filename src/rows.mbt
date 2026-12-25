@@ -231,10 +231,7 @@ pub fn Table::sort_by_keys(
       if ord == 0 {
         let (col, numeric, descending) = key
         if col >= 0 && col < a.length() {
-          ord = compare_cells(a[col], b[col], numeric)
-          if descending {
-            ord = -ord
-          }
+          ord = compare_cells(a[col], b[col], numeric, descending)
         }
       }
     }
@@ -244,16 +241,30 @@ pub fn Table::sort_by_keys(
 }
 
 ///|
-fn compare_cells(a : String, b : String, numeric : Bool) -> Int32 {
+fn compare_cells(
+  a : String,
+  b : String,
+  numeric : Bool,
+  descending : Bool,
+) -> Int32 {
+  // Non-numeric cells stay last in numeric mode even when
+  // descending; only like-for-like comparisons reverse.
   if numeric {
     match (parse_number(a), parse_number(b)) {
-      (Some(x), Some(y)) => if x < y { -1 } else if x > y { 1 } else { 0 }
+      (Some(x), Some(y)) => {
+        let ord = if x < y { -1 } else if x > y { 1 } else { 0 }
+        if descending { -ord } else { ord }
+      }
       (Some(_), None) => -1
       (None, Some(_)) => 1
-      (None, None) => a.lexical_compare(b)
+      (None, None) => {
+        let ord = a.lexical_compare(b)
+        if descending { -ord } else { ord }
+      }
     }
   } else {
-    a.lexical_compare(b)
+    let ord = a.lexical_compare(b)
+    if descending { -ord } else { ord }
   }
 }
 

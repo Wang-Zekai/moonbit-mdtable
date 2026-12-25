@@ -241,12 +241,9 @@ pub fn run_cli(args : Array[String]) -> CliResult {
     | "sort"
     | "stats" =>
       with_table(try_parse(opts.input), fn(t) {
-        let table = if opts.total &&
-          (opts.command == "format" || opts.command == "sort") {
-          t.with_total_row()
-        } else {
-          t
-        }
+        // The total row is appended after sorting so it stays
+        // at the bottom instead of being sorted into the body.
+        let table = t
         match opts.command {
           "compact" => table.render_as(Compact)
           "ascii" => table.render_as(Ascii)
@@ -254,12 +251,25 @@ pub fn run_cli(args : Array[String]) -> CliResult {
           "json" => table.render_as(Json)
           "csv" => table.render_csv()
           "tsv" => table.render_tsv()
-          "sort" =>
-            table
-            .sort_by(opts.col, numeric=opts.numeric, descending=opts.descending)
-            .render()
+          "sort" => {
+            let sorted = table.sort_by(
+              opts.col,
+              numeric=opts.numeric,
+              descending=opts.descending,
+            )
+            if opts.total {
+              sorted.with_total_row().render()
+            } else {
+              sorted.render()
+            }
+          }
           "stats" => join_lines(table.summarize())
-          _ => table.render()
+          _ =>
+            if opts.total {
+              table.with_total_row().render()
+            } else {
+              table.render()
+            }
         }
       })
     _ => fail("error: unknown command \"\{opts.command}\"\n\n\{cli_help()}", 2)

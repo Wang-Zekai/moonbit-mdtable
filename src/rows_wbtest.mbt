@@ -42,3 +42,12 @@ test "sort_by_keys concat make_table" {
   assert_eq(made.aligns[1], Default)
   assert_eq(made.trim_cells().header[0], "a")
 }
+
+///|
+test "sort_by_keys descending keeps non-numeric last" {
+  let t = parse("| n |\n|---|\n| x |\n| 3 |\n| 10 |")
+  let desc = t.sort_by_keys([(0, true, true)])
+  assert_eq(desc.rows[0][0], "10")
+  assert_eq(desc.rows[1][0], "3")
+  assert_eq(desc.rows[2][0], "x")
+}

@@ -89,3 +89,15 @@ test "sort_by numeric puts non-numeric last" {
   assert_eq(sorted.rows[1][0], "1e2")
   assert_eq(sorted.rows[2][0], "x")
 }
+
+///|
+test "sort_by numeric descending keeps non-numeric last" {
+  let t = parse("| n |\n|---|\n| x |\n| 3 |\n| 10 |\n| abc |")
+  let desc = t.sort_by(0, numeric=true, descending=true)
+  assert_eq(desc.rows[0][0], "10")
+  assert_eq(desc.rows[1][0], "3")
+  assert_eq(desc.rows[2][0], "x")
+  assert_eq(desc.rows[3][0], "abc")
+  let asc = t.sort_by(0, numeric=true)
+  assert_eq(asc.rows[3][0], "x")
+}

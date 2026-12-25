@@ -28,3 +28,17 @@ test "cli check stats extract errors" {
   assert_eq(decode_escapes("a\\nb\\tc"), "a\nb\tc")
   assert_eq(run_cli([]).exit_code, 0)
 }
+
+///|
+test "cli sort --total appends total after sorting" {
+  let input = "| name | score |\\n|---|---:|\\n| b | 10 |\\n| a | 2 |"
+  let out = run_cli([
+    "sort", "--col", "1", "--numeric", "--desc", "--total", "--input", input,
+  ])
+  assert_eq(out.exit_code, 0)
+  let lines = split_lines(out.output)
+  // Sorted desc: b(10), a(2); total (12) stays last, not sorted first.
+  assert_eq(lines[2].contains("b"), true)
+  assert_eq(lines[3].contains("a"), true)
+  assert_eq(lines[4].contains("12"), true)
+}
