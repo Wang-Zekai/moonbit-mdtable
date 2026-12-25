@@ -24,6 +24,8 @@ pub fn extract_tables(String) -> Array[LocatedTable]
 
 pub fn format_diagnostics(Array[Diagnostic]) -> String
 
+pub fn format_number(Double) -> String
+
 pub fn has_errors(Array[Diagnostic]) -> Bool
 
 pub fn has_table_pipe(String) -> Bool
@@ -112,21 +114,29 @@ pub fn Table::column_index(Self, String) -> Int32
 pub fn Table::column_named(Self, String) -> Array[String]
 pub fn Table::column_widths(Self) -> Array[Int32]
 pub fn Table::concat(Self, Self) -> Self?
+pub fn Table::count_filled(Self, Int32) -> Int32
 pub fn Table::dedupe(Self) -> Self
 pub fn Table::delete_row(Self, Int32) -> Self
+pub fn Table::distinct(Self, Int32) -> Array[String]
 pub fn Table::drop_column(Self, Int32) -> Self
 pub fn Table::drop_empty_rows(Self) -> Self
 pub fn Table::drop_named(Self, String) -> Self
 pub fn Table::fill_down(Self, Int32) -> Self
 pub fn Table::fill_empty(Self, String) -> Self
 pub fn Table::filter_rows(Self, (Array[String]) -> Bool) -> Self
+pub fn Table::group_by(Self, Int32, Int32, op? : String) -> Self
 pub fn Table::has_column(Self, String) -> Bool
 pub fn Table::head(Self, Int32) -> Self
 pub fn Table::insert_column(Self, Int32, String, Array[String], align? : Align) -> Self
 pub fn Table::insert_row(Self, Int32, Array[String]) -> Self
 pub fn Table::map_all_cells(Self, (String) -> String) -> Self
 pub fn Table::map_column(Self, Int32, (String) -> String) -> Self
+pub fn Table::max_value(Self, Int32) -> Double?
+pub fn Table::mean(Self, Int32) -> Double?
+pub fn Table::median(Self, Int32) -> Double?
+pub fn Table::min_value(Self, Int32) -> Double?
 pub fn Table::move_column(Self, Int32, Int32) -> Self
+pub fn Table::numeric_column(Self, Int32) -> Array[Double]
 pub fn Table::rename_column(Self, Int32, String) -> Self
 pub fn Table::rename_named(Self, String, String) -> Self
 pub fn Table::render(Self) -> String
@@ -142,13 +152,17 @@ pub fn Table::set_align(Self, Int32, Align) -> Self
 pub fn Table::set_cell(Self, Int32, Int32, String) -> Self
 pub fn Table::sort_by(Self, Int32, numeric? : Bool, descending? : Bool) -> Self
 pub fn Table::sort_by_keys(Self, Array[(Int32, Bool, Bool)]) -> Self
+pub fn Table::sum(Self, Int32) -> Double
+pub fn Table::summarize(Self) -> Array[String]
 pub fn Table::tail(Self, Int32) -> Self
 pub fn Table::transpose(Self, corner? : String) -> Self
 pub fn Table::trim_cells(Self) -> Self
 pub fn Table::validate(Self) -> Array[Diagnostic]
+pub fn Table::value_counts(Self, Int32) -> Self
 pub fn Table::where_at_least(Self, Int32, Double) -> Self
 pub fn Table::where_contains(Self, Int32, String) -> Self
 pub fn Table::where_eq(Self, Int32, String) -> Self
+pub fn Table::with_total_row(Self, label? : String) -> Self
 
 // Type aliases
 
