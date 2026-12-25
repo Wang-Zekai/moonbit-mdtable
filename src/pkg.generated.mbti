@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn char_display_width(Char) -> Int32
+
 pub fn char_width(Char) -> Int32
 
 pub fn count_tables(String) -> Int32
@@ -32,6 +34,10 @@ pub fn has_table_pipe(String) -> Bool
 
 pub fn is_delimiter_row(String) -> Bool
 
+pub fn is_emoji(Char) -> Bool
+
+pub fn is_zero_width(Char) -> Bool
+
 pub fn make_table(Array[String], Array[Array[String]], aligns? : Array[Align]) -> Table
 
 pub fn parse(String) -> Table raise ParseError
@@ -50,7 +56,15 @@ pub fn sniff_separator(String) -> Char
 
 pub fn split_lines(String) -> Array[String]
 
+pub fn strip_inline(String) -> String
+
+pub fn text_width(String) -> Int32
+
+pub fn truncate_width(String, Int32, ellipsis? : String) -> String
+
 pub fn try_parse(String) -> Table?
+
+pub fn wrap_width(String, Int32) -> Array[String]
 
 // Errors
 pub(all) suberror ParseError {
@@ -137,6 +151,7 @@ pub fn Table::median(Self, Int32) -> Double?
 pub fn Table::min_value(Self, Int32) -> Double?
 pub fn Table::move_column(Self, Int32, Int32) -> Self
 pub fn Table::numeric_column(Self, Int32) -> Array[Double]
+pub fn Table::plain_text(Self) -> Self
 pub fn Table::rename_column(Self, Int32, String) -> Self
 pub fn Table::rename_named(Self, String, String) -> Self
 pub fn Table::render(Self) -> String
