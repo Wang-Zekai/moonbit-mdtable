@@ -44,6 +44,8 @@ pub fn is_emoji(Char) -> Bool
 
 pub fn is_zero_width(Char) -> Bool
 
+pub fn lower_ascii(String) -> String
+
 pub fn make_table(Array[String], Array[Array[String]], aligns? : Array[Align]) -> Table
 
 pub fn parse(String) -> Table raise ParseError
@@ -72,6 +74,8 @@ pub fn truncate_width(String, Int32, ellipsis? : String) -> String
 
 pub fn try_parse(String) -> Table?
 
+pub fn upper_ascii(String) -> String
+
 pub fn wrap_width(String, Int32) -> Array[String]
 
 // Errors
@@ -97,6 +101,16 @@ pub struct CliResult {
 }
 
 #derive(Eq, @debug.Debug)
+pub enum ColumnType {
+  Integer
+  Float
+  Boolean
+  Date
+  Text
+  Empty
+}
+
+#derive(Eq, @debug.Debug)
 pub struct Diagnostic {
   severity : Severity
   line : Int32
@@ -104,6 +118,12 @@ pub struct Diagnostic {
   message : String
 }
 pub fn Diagnostic::to_string(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub enum JoinKind {
+  Inner
+  LeftJoin
+}
 
 #derive(Eq, @debug.Debug)
 pub struct LocatedTable {
@@ -137,6 +157,7 @@ pub struct Table {
 }
 pub fn Table::append_column(Self, String, Array[String], align? : Align) -> Self
 pub fn Table::append_row(Self, Array[String]) -> Self
+pub fn Table::auto_align(Self) -> Self
 pub fn Table::cell(Self, Int32, Int32) -> String
 pub fn Table::column(Self, Int32) -> Array[String]
 pub fn Table::column_count(Self) -> Int32
@@ -157,8 +178,10 @@ pub fn Table::filter_rows(Self, (Array[String]) -> Bool) -> Self
 pub fn Table::group_by(Self, Int32, Int32, op? : String) -> Self
 pub fn Table::has_column(Self, String) -> Bool
 pub fn Table::head(Self, Int32) -> Self
+pub fn Table::infer_type(Self, Int32) -> ColumnType
 pub fn Table::insert_column(Self, Int32, String, Array[String], align? : Align) -> Self
 pub fn Table::insert_row(Self, Int32, Array[String]) -> Self
+pub fn Table::join(Self, Self, String, kind? : JoinKind) -> Self?
 pub fn Table::map_all_cells(Self, (String) -> String) -> Self
 pub fn Table::map_column(Self, Int32, (String) -> String) -> Self
 pub fn Table::max_value(Self, Int32) -> Double?
@@ -177,6 +200,7 @@ pub fn Table::render_delimited(Self, Char) -> String
 pub fn Table::render_tsv(Self) -> String
 pub fn Table::reverse_rows(Self) -> Self
 pub fn Table::row_count(Self) -> Int32
+pub fn Table::schema(Self) -> Array[String]
 pub fn Table::select_columns(Self, Array[Int32]) -> Self
 pub fn Table::select_named(Self, Array[String]) -> Self
 pub fn Table::set_align(Self, Int32, Align) -> Self
