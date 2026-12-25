@@ -62,24 +62,14 @@ pub fn parse_delimited(
     row.push(chars_to_string(field))
     rows.push(row)
   }
-  // Drop a single trailing empty row from a final newline.
-  if rows.length() > 0 {
-    let last = rows[rows.length() - 1]
-    if last.length() == 1 && last[0] == "" && input.has_suffix("\n") {
-      let kept : Array[Array[String]] = []
-      let keep = rows.length() - 1
-      for j in 0..<keep {
-        kept.push(rows[j])
-      }
-      return kept
-    }
-  }
   rows
 }
 
 ///|
 /// Rows to a `Table`: first row is the header. Short rows are
-/// padded, long rows truncated. Empty input raises.
+/// padded; a row longer than the header raises `ParseError`
+/// (strict: silently truncating would lose data). Empty input
+/// raises. Empty records are kept as all-empty rows.
 fn rows_to_table(
   rows : Array[Array[String]],
   what : String,
@@ -89,6 +79,11 @@ fn rows_to_table(
   }
   let body : Array[Array[String]] = []
   for i in 1..<rows.length() {
+    if rows[i].length() > rows[0].length() {
+      raise ParseError(
+        "row \{i + 1}: \{rows[i].length()} fields, header has \{rows[0].length()}",
+      )
+    }
     body.push(rows[i])
   }
   make_table(rows[0], body)
