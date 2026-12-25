@@ -28,7 +28,17 @@ pub fn make_table(Array[String], Array[Array[String]], aligns? : Array[Align]) -
 
 pub fn parse(String) -> Table raise ParseError
 
+pub fn parse_csv(String) -> Table raise ParseError
+
+pub fn parse_delimited(String, Char) -> Array[Array[String]] raise ParseError
+
+pub fn parse_delimited_auto(String) -> Table raise ParseError
+
+pub fn parse_tsv(String) -> Table raise ParseError
+
 pub fn replace_table(String, Int32, Table) -> String
+
+pub fn sniff_separator(String) -> Char
 
 pub fn split_lines(String) -> Array[String]
 
@@ -92,12 +102,16 @@ pub fn Table::has_column(Self, String) -> Bool
 pub fn Table::head(Self, Int32) -> Self
 pub fn Table::insert_column(Self, Int32, String, Array[String], align? : Align) -> Self
 pub fn Table::insert_row(Self, Int32, Array[String]) -> Self
+pub fn Table::map_all_cells(Self, (String) -> String) -> Self
 pub fn Table::map_column(Self, Int32, (String) -> String) -> Self
 pub fn Table::move_column(Self, Int32, Int32) -> Self
 pub fn Table::rename_column(Self, Int32, String) -> Self
 pub fn Table::rename_named(Self, String, String) -> Self
 pub fn Table::render(Self) -> String
 pub fn Table::render_as(Self, RenderStyle) -> String
+pub fn Table::render_csv(Self) -> String
+pub fn Table::render_delimited(Self, Char) -> String
+pub fn Table::render_tsv(Self) -> String
 pub fn Table::reverse_rows(Self) -> Self
 pub fn Table::row_count(Self) -> Int32
 pub fn Table::select_columns(Self, Array[Int32]) -> Self
