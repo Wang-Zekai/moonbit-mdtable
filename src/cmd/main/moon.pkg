@@ -1,0 +1,5 @@
+import {
+  "Wang-Zekai/moonbit-mdtable" @mdtable,
+}
+
+pkgtype(kind: "executable")
