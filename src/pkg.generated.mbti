@@ -8,9 +8,23 @@ import {
 // Values
 pub fn char_width(Char) -> Int32
 
+pub fn count_tables(String) -> Int32
+
 pub fn display_width(String) -> Int32
 
+pub fn extract_tables(String) -> Array[LocatedTable]
+
+pub fn has_table_pipe(String) -> Bool
+
+pub fn is_delimiter_row(String) -> Bool
+
 pub fn parse(String) -> Table raise ParseError
+
+pub fn replace_table(String, Int32, Table) -> String
+
+pub fn split_lines(String) -> Array[String]
+
+pub fn try_parse(String) -> Table?
 
 // Errors
 pub(all) suberror ParseError {
@@ -24,6 +38,13 @@ pub enum Align {
   Left
   Center
   Right
+}
+
+#derive(Eq, @debug.Debug)
+pub struct LocatedTable {
+  table : Table
+  start_line : Int32
+  end_line : Int32
 }
 
 #derive(Eq, @debug.Debug)

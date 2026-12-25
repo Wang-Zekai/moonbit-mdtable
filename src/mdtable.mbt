@@ -74,18 +74,33 @@ fn split_row(line : String) -> Array[String] {
   let chars = line.to_array()
   let cells : Array[String] = []
   let mut cur : Array[Char] = []
-  let mut in_code = false
+  // Length of the backtick run that opened the current code span,
+  // 0 when not inside a code span. A span opened by `` `` `` is
+  // only closed by a run of the same length, so a single backtick
+  // (and any pipe) inside it stays literal, per CommonMark.
+  let mut code_run = 0
   let mut i = 0
   while i < chars.length() {
     let c = chars[i]
-    if c == '\\' && i + 1 < chars.length() && chars[i + 1] == '|' {
+    if c == '\\' &&
+      i + 1 < chars.length() &&
+      chars[i + 1] == '|' &&
+      code_run == 0 {
       cur.push('|')
       i += 2
     } else if c == '`' {
-      in_code = !in_code
-      cur.push(c)
-      i += 1
-    } else if c == '|' && !in_code {
+      let mut run = 0
+      while i < chars.length() && chars[i] == '`' {
+        cur.push('`')
+        run += 1
+        i += 1
+      }
+      if code_run == 0 {
+        code_run = run
+      } else if run == code_run {
+        code_run = 0
+      }
+    } else if c == '|' && code_run == 0 {
       cells.push(chars_to_string(trim_chars(cur)))
       cur = []
       i += 1
